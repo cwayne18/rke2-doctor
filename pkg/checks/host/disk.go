@@ -6,7 +6,7 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/cwayne18/rke2-doctor/internal/check"
+	"github.com/cwayne18/rke2-doctor/pkg/check"
 )
 
 // rke2Paths are directories RKE2 writes substantial, growing data to:

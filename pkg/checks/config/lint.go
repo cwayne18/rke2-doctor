@@ -11,7 +11,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/cwayne18/rke2-doctor/internal/check"
+	"github.com/cwayne18/rke2-doctor/pkg/check"
 )
 
 // defaultConfigPath is where RKE2 expects its config file on both server

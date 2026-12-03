@@ -10,7 +10,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/cwayne18/rke2-doctor/internal/check"
+	"github.com/cwayne18/rke2-doctor/pkg/check"
 )
 
 // defaultTLSDirs are where RKE2 server and agent nodes store generated

@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/cwayne18/rke2-doctor/internal/check"
+	"github.com/cwayne18/rke2-doctor/pkg/check"
 )
 
 // sysctlRequirement is a single /proc/sys entry RKE2 relies on, along with

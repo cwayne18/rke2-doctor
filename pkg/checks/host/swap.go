@@ -5,7 +5,7 @@ import (
 	"context"
 	"os"
 
-	"github.com/cwayne18/rke2-doctor/internal/check"
+	"github.com/cwayne18/rke2-doctor/pkg/check"
 )
 
 // SwapCheck verifies whether swap is enabled. Kubernetes historically

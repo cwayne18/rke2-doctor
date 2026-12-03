@@ -12,14 +12,22 @@ import (
 	"k8s.io/client-go/kubernetes"
 
 	"github.com/cwayne18/rke2-doctor/internal/bundle"
-	"github.com/cwayne18/rke2-doctor/internal/check"
 	"github.com/cwayne18/rke2-doctor/internal/checks/cluster"
-	"github.com/cwayne18/rke2-doctor/internal/checks/config"
-	"github.com/cwayne18/rke2-doctor/internal/checks/host"
+	"github.com/cwayne18/rke2-doctor/pkg/check"
+	"github.com/cwayne18/rke2-doctor/pkg/checks/node"
 )
 
 // version is set at build time via -ldflags.
 var version = "dev"
+
+// newReport stamps a set of results with this build's version. Consumers
+// such as rke2-upgrader gate an upgrade on these reports, so they need to
+// know which build produced one.
+func newReport(results []check.Result) check.Report {
+	rep := check.NewReport("rke2-doctor", results)
+	rep.ToolVersion = version
+	return rep
+}
 
 func main() {
 	app := &cli.App{
@@ -52,7 +60,7 @@ func runCommand() *cli.Command {
 			results := check.Run(context.Background(), reg.ByCategory(c.String("category")))
 
 			if c.Bool("json") {
-				if err := check.WriteJSON(os.Stdout, results); err != nil {
+				if err := check.WriteReport(os.Stdout, newReport(results)); err != nil {
 					return err
 				}
 			} else {
@@ -78,7 +86,7 @@ func bundleCommand() *cli.Command {
 			results := check.Run(context.Background(), reg.All())
 
 			var reportBuf bytes.Buffer
-			if err := check.WriteJSON(&reportBuf, results); err != nil {
+			if err := check.WriteReport(&reportBuf, newReport(results)); err != nil {
 				return fmt.Errorf("rendering report: %w", err)
 			}
 
@@ -92,19 +100,13 @@ func bundleCommand() *cli.Command {
 	}
 }
 
-// buildRegistry assembles all available checks. Cluster-wide checks are
+// buildRegistry assembles all available checks. The node-local ones come
+// from pkg/checks/node, the same registry other tools import, so the CLI
+// cannot drift from what it publishes as a library. Cluster-wide checks are
 // included with a nil client (and will report Skip) if no kubeconfig is
 // found, so `run`/`bundle` always work on a bare node.
 func buildRegistry(kubeconfigFlag string) *check.Registry {
-	reg := check.NewRegistry()
-	reg.Register(
-		host.NewKernelModuleCheck(),
-		host.NewSysctlCheck(),
-		host.NewDiskSpaceCheck(),
-		host.NewSwapCheck(),
-		host.NewCertExpiryCheck(),
-		config.NewLintCheck(),
-	)
+	reg := node.NewRegistry()
 
 	var client kubernetes.Interface
 	if kubeconfig := resolveKubeconfig(kubeconfigFlag); kubeconfig != "" {

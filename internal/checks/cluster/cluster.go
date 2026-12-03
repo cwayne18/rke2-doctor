@@ -13,7 +13,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 
-	"github.com/cwayne18/rke2-doctor/internal/check"
+	"github.com/cwayne18/rke2-doctor/pkg/check"
 )
 
 // NodeReadyCheck lists cluster nodes and flags any that are NotReady or

@@ -80,3 +80,20 @@ func TestCertExpiryCheckNoCertsSkips(t *testing.T) {
 		t.Errorf("expected Skip for empty dir, got %v", res.Status)
 	}
 }
+
+func TestCertExpiryCheckSkipsContainerdDir(t *testing.T) {
+	dir := t.TempDir()
+	writeTestCert(t, dir, "serving-kubelet", time.Now().Add(365*24*time.Hour))
+
+	containerdDir := filepath.Join(dir, "containerd", "io.containerd.snapshotter.v1.overlayfs", "snapshots", "1", "rootfs", "etc", "ssl", "certs")
+	if err := os.MkdirAll(containerdDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeTestCert(t, containerdDir, "expired-root-ca", time.Now().Add(-1000*24*time.Hour))
+
+	c := &CertExpiryCheck{Dirs: []string{dir}, WarnDays: 30, FailDays: 7}
+	res := c.Run(nil)
+	if res.Status != 0 {
+		t.Errorf("expected Pass (skipping containerd dir), got %v: %s", res.Status, res.Message)
+	}
+}

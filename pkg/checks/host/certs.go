@@ -61,7 +61,16 @@ func (c *CertExpiryCheck) Run(_ context.Context) check.Result {
 	scanned := 0
 	for _, dir := range c.Dirs {
 		_ = filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
-			if err != nil || d.IsDir() || filepath.Ext(path) != ".crt" {
+			if err != nil {
+				return nil
+			}
+			if d.IsDir() {
+				if d.Name() == "containerd" {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if filepath.Ext(path) != ".crt" {
 				return nil
 			}
 			cert, err := loadCert(path)
